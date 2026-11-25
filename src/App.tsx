@@ -18,7 +18,7 @@ import { StatusModal, type StatusModalType } from '@/components/StatusModal'
 import { SearchSelect } from '@/components/SearchSelect'
 import { ThemeMenu } from '@/components/ThemeMenu'
 import { cn } from '@/lib/utils'
-import { CALENDAR_URL } from '@/lib/api'
+import { CALENDAR_URL, generarUrl } from '@/lib/api'
 import { cardCls, gradientBtnCls, labelCls, sectionIconCls, sectionTitleCls, useTheme } from '@/lib/ui'
 import { loadClientes, loadProyectos, type Cliente, type Proyecto } from '@/lib/catalogs'
 import {
@@ -149,7 +149,7 @@ function App() {
       setConfirmOpen(false); setConfirmText('')
       setStatusModal({
         isOpen: true, type: 'success', title: 'Liberación completada',
-        message: `${scope === 'todos' ? 'Todos los clientes' : clienteName(selectedCliente)}, del ${desde} al ${hasta}: ${result.tiempos_liberados} tiempo(s), ${result.gastos_liberados} gasto(s) y ${result.cargos_fijos_liberados} honorario(s) fijo(s) quedaron listos para Prebill.`,
+        message: `${scope === 'todos' ? 'Todos los clientes' : clienteName(selectedCliente)}, del ${desde} al ${hasta}: ${result.tiempos_liberados} tiempo(s), ${result.gastos_liberados} gasto(s) y ${result.cargos_fijos_liberados} honorario(s) fijo(s) quedaron listos para Prebill. Para crearlas, usa "Generar Prebills" en la sección de lo disponible.`,
       })
       await loadPendientes()
       setDispReload(n => n + 1)
@@ -350,6 +350,7 @@ function App() {
                   <Wallet className={sectionIconCls} />
                   <span className={cn(sectionTitleCls, 'text-theme-text')}>Ya disponible para Prebill</span>
                 </div>
+                {organizationId && <a href={generarUrl(organizationId)} className="ml-auto mr-2 text-xs font-semibold text-theme-text hover:underline whitespace-nowrap">Generar Prebills →</a>}
                 <Select value={moneda} onValueChange={setMoneda}>
                   <SelectTrigger className="h-8 w-24 text-xs"><SelectValue /></SelectTrigger>
                   <SelectContent>{['MXN', 'USD', 'EUR'].map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
