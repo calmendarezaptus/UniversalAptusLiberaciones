@@ -18,6 +18,7 @@ import { StatusModal, type StatusModalType } from '@/components/StatusModal'
 import { SearchSelect } from '@/components/SearchSelect'
 import { ThemeMenu } from '@/components/ThemeMenu'
 import { cn } from '@/lib/utils'
+import { opcionesMoneda, useMonedas } from '@/lib/monedas'
 import { CALENDAR_URL, generarUrl } from '@/lib/api'
 import { cardCls, gradientBtnCls, labelCls, sectionIconCls, sectionTitleCls, useTheme } from '@/lib/ui'
 import { loadClientes, loadProyectos, type Cliente, type Proyecto } from '@/lib/catalogs'
@@ -76,6 +77,7 @@ function DateField({ label, value, onChange }: { label: string; value: string; o
 function App() {
   const [theme, setTheme] = useTheme()
   const [organizationId, setOrganizationId] = useState<string | null>(null)
+  const monedas = useMonedas(organizationId)
   const [statusModal, setStatusModal] = useState<Modal>({ isOpen: false, type: 'info', title: '', message: '' })
 
   useEffect(() => {
@@ -117,7 +119,9 @@ function App() {
   }, [clientes.rows, pendientes.rows, desde, hasta])
 
   // Disponible para Prebill (ya liberado, sin Prebill) del cliente elegido
-  const [moneda, setMoneda] = useState('MXN')
+  // Moneda del disponible: la base del despacho (DOP en Ríos Legal; MXN si no llega) hasta que el usuario elija otra.
+  const [monedaElegida, setMoneda] = useState('')
+  const moneda = monedaElegida || monedas.base
   const [disponible, setDisponible] = useState<{ data: Disponible | null; loading: boolean; error: string }>({ data: null, loading: false, error: '' })
   const [dispReload, setDispReload] = useState(0)
   useEffect(() => {
@@ -353,7 +357,7 @@ function App() {
                 {organizationId && <a href={generarUrl(organizationId)} className="ml-auto mr-2 text-xs font-semibold text-theme-text hover:underline whitespace-nowrap">Generar Prebills →</a>}
                 <Select value={moneda} onValueChange={setMoneda}>
                   <SelectTrigger className="h-8 w-24 text-xs"><SelectValue /></SelectTrigger>
-                  <SelectContent>{['MXN', 'USD', 'EUR'].map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
+                  <SelectContent>{opcionesMoneda(monedas, moneda).map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               {scope !== 'cliente' || !selectedCliente ? <p className="text-xs text-slate-500">Elige un cliente para ver lo que ya está liberado y sin Prebill.</p>
